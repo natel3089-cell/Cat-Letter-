@@ -7,10 +7,10 @@ An ASCII-art cat walks into a dark terminal carrying a rose and a little note. I
 Open `index.html` and edit this line near the top of the script:
 
 ```js
-const DEFAULT_MESSAGE = "hey you :)\n\njust wanted to say\nyou make my days\na lot better ♥";
+const DEFAULT_MESSAGE = "My love,\n\nI just want you to know ...";
 ```
 
-`\n` starts a new line.
+`\n` starts a new line, and `\n\n` leaves a blank line between paragraphs. A long letter is fine: the card grows to fit the screen and scrolls if it runs out of room. Tapping the card skips the typing.
 
 You can also set the message in the link without editing the file: add `#` and the text with dashes for spaces, for example `.../#happy-birthday`.
 
@@ -21,3 +21,5 @@ You can also set the message in the link without editing the file: add `#` and t
 3. After a minute GitHub shows the site's address (`https://<username>.github.io/<repo>/`). Send that link on Discord; it opens in Safari on an iPhone.
 
 GitHub Pages on a private repo needs a paid GitHub plan. On a free account, make the repo public first, or use the claude.ai artifact link instead.
+
+`preview.png` is the picture Discord shows under the link. It's only used once the site is live on GitHub Pages.

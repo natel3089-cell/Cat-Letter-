@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A note for you</title>
-<meta name="claude:search" content="An animated ASCII-art cat in a dark terminal window walks in carrying a rose and a little folded note, sits down, and sets them on the ground. The note unfolds into a white card that types out a personal message, and a heart pops above the cat. A cute delivery-cat message link, like a digital love note or greeting card.">
+<meta name="claude:search" content="An animated ASCII-art cat in a dark terminal window walks in carrying a rose and a little folded note, sits down, and sets them on the ground. The note unfolds into a white card that types out a personal message, and a heart pops above the cat. A cute delivery-cat message link, like a digital love note or greeting card; tapping the card skips the typing.">
+<meta name="description" content="a little cat has a letter for you ♥">
+<meta property="og:title" content="a little cat has a letter for you ♥">
+<meta property="og:description" content="tap to open">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://natel3089-cell.github.io/Cat-Letter-/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ff8fb3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -17,8 +24,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:radial-gradient(90% 60% at 50% 45%,#121018 0%,var(--bg) 70%);color:#cfd3da;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
-#scene{position:relative;line-height:1.2;white-space:pre}
+#scene{position:relative;line-height:1.2}
 #grid{margin:0;font:inherit;line-height:inherit;letter-spacing:0}
+#grid>div{height:1.2em;overflow:visible;white-space:pre}
 .o{color:var(--org);text-shadow:0 0 .5em #f0a23a66}
 .g{color:var(--grn);text-shadow:0 0 .5em #4fe38a77}
 .r{color:var(--red);text-shadow:0 0 .5em #ff4d6d88}
@@ -30,7 +38,8 @@ body{background:radial-gradient(90% 60% at 50% 45%,#121018 0%,var(--bg) 70%);col
 @keyframes bl{50%{opacity:0}}
 .ht{position:absolute;color:var(--pink);text-shadow:0 0 .5em #ff8fb3aa;animation:fl 1.6s ease-out forwards;pointer-events:none}
 @keyframes fl{to{transform:translateY(-3.5em);opacity:0}}
-#card{position:absolute;background:var(--card);box-shadow:0 0 2.5em #fff6,0 0 .4em #fff8;border:.12em solid #d9cfbd;overflow:hidden;opacity:0;white-space:pre-wrap;color:#d6456b;font-size:.85em;line-height:1.35;padding:.8em 1em;transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1),width .7s cubic-bezier(.2,.8,.2,1),height .7s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#card{position:absolute;background:var(--card);box-shadow:0 0 2.5em #fff6,0 0 .4em #fff8;border:.12em solid #d9cfbd;overflow:hidden;opacity:0;white-space:pre-wrap;color:#d6456b;font-size:.74em;line-height:1.36;padding:.8em 1em;overflow-y:auto;-webkit-overflow-scrolling:touch;cursor:pointer;transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1),width .7s cubic-bezier(.2,.8,.2,1),height .7s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#meas{position:absolute;visibility:hidden;left:0;top:0;white-space:pre-wrap;font-size:.74em;line-height:1.36;padding:.8em 1em;border:.12em solid}
 #card .cur{background:#d6456b}
 #again{position:absolute;right:0;bottom:-2.6em;font:inherit;font-size:.9em;color:var(--dim);background:none;border:0;padding:.6em 0 .6em 1em;cursor:pointer;opacity:0;transition:opacity .6s;min-height:44px}
 #again.on{opacity:1}
@@ -42,16 +51,20 @@ body{background:radial-gradient(90% 60% at 50% 45%,#121018 0%,var(--bg) 70%);col
 <div id="scene" aria-live="polite">
   <pre id="grid" aria-hidden="true"></pre>
   <div id="card" role="note"></div>
+  <div id="meas" class="cardtext" aria-hidden="true"></div>
   <button id="again" type="button">↻ run again</button>
 </div>
 <script>
 {
 // ── The message. Put it in the link to change it: …/artifact#happy-birthday ──
-const DEFAULT_MESSAGE = "hey you :)\n\njust wanted to say\nyou make my days\na lot better ♥";
+const DEFAULT_MESSAGE = "My love,\n\nI just want you to know how much you mean to me. You make me smile in ways nobody else can, and you make my life so much more beautiful just by being in it.\n\nI wish I could hold you in my arms right now and tell you how much I love you. You are my favorite person, my happiness, and the one I want by my side through everything.\n\nI want to make beautiful memories with you, laugh with you, and be there for you on both good and bad days. No matter what happens, I will always care about you and cherish every moment we share.\n\nYou mean more to me than words could ever explain, and I am so grateful to have you in my life.\n\nI love you more than you will ever know. ♥";
 const raw = decodeURIComponent(location.hash.slice(1)).replace(/[-_]+/g,' ').trim();
 const MESSAGE = raw || DEFAULT_MESSAGE;
 
-const COLS = 40, ROWS = 19, GROUND = 16;
+const COLS = 40;
+// the scene gets as many rows as the screen allows, so the long letter fits
+const FS = Math.min((innerWidth-20)/(COLS*0.6), 22);
+const ROWS = Math.max(19, Math.min(60, Math.floor((innerHeight-70)/(FS*1.2)))), GROUND = ROWS-2;
 // Sprite art: plain characters are orange; letters below are colour codes for one character each
 const CODE = {E:['o','g'],H:['^','g'],S:['-','g'],K:['<','g'],R:['@','r'],N:['w','p'],P:['=','p'],B:['[','w'],M:['#','w'],C:[']','w']};
 const WALK = String.raw`
@@ -71,12 +84,12 @@ const SIT = eyes => String.raw`
 ( )___|__)_____(__|`.slice(1).split('\n');
 
 const $ = id => document.getElementById(id);
-const scene=$('scene'), gridEl=$('grid'), card=$('card'), again=$('again');
+const meas=$('meas'), scene=$('scene'), gridEl=$('grid'), card=$('card'), again=$('again');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let grid, cmd = '', cursorOn = true, timers = [], runId = 0;
+let skip = false, grid, cmd = '', cursorOn = true, timers = [], runId = 0;
 
 function fit(){
-  const fs = Math.min((innerWidth-20)/(COLS*0.6), (innerHeight-80)/(ROWS*1.2), 22);
+  const fs = Math.min((innerWidth-20)/(COLS*0.6), (innerHeight-70)/(ROWS*1.2), 22);
   scene.style.fontSize = fs+'px';
 }
 addEventListener('resize', fit); fit();
@@ -103,7 +116,7 @@ function paint(){
     if(buf) out+= cls?`<span class="${cls}">${esc(buf)}</span>`:esc(buf);
     return out;
   });
-  gridEl.innerHTML = rows.join('\n');
+  gridEl.innerHTML = rows.map(r=>'<div>'+(r||' ')+'</div>').join('');
 }
 const wait = ms => new Promise(r=>timers.push(setTimeout(r,reduce?Math.min(ms,60):ms)));
 function heart(col,row,stay){
@@ -114,10 +127,12 @@ function heart(col,row,stay){
   else timers.push(setTimeout(()=>h.remove(),1700));
   h.dataset.k='h'; scene.appendChild(h);
 }
-const box = (c,r,w,h)=>{ card.style.left=(c*0.6)+'em'; card.style.top=(r*1.2)+'em'; card.style.width=(w*0.6)+'em'; card.style.height=(h*1.2)+'em'; };
+// the card's text is 0.74 of the scene size, so convert scene cells into the card's own em
+const K = 1/0.74;
+const box = (c,r,w,h)=>{ card.style.left=(c*0.6*K)+'em'; card.style.top=(r*1.2*K)+'em'; card.style.width=(w*0.6*K)+'em'; card.style.height=(h*1.2*K)+'em'; };
 
 async function run(){
-  const me = ++runId;
+  const me = ++runId; skip = false;
   const alive = () => me===runId;
   timers.forEach(clearTimeout); timers=[];
   scene.querySelectorAll('[data-k=h]').forEach(h=>h.remove());
@@ -149,30 +164,37 @@ async function run(){
   if(!alive())return;
 
   // 4. the note unfolds into a card
-  grid[GROUND][29]=grid[GROUND][30]=grid[GROUND][31]=[' ','']; paint();
+  grid[GROUND][29]=grid[GROUND][30]=grid[GROUND][31]=[' ','']; cmd=''; paint();
   card.style.opacity=1; void card.offsetWidth;
   card.style.transition='';
   box(29,GROUND-1,4,1.2); await wait(220);
-  box(8,2.2,31,1.4); await wait(380);
-  box(5,2.2,34,6.6); await wait(750);
+  box(8,1.2,31,1.4); await wait(380);
+  // final card height: what the letter needs, up to the space above the cat
+  const room = GROUND-8.2-0.4;
+  meas.style.width=(34*0.6*K)+'em'; meas.textContent=MESSAGE;
+  const need = meas.offsetHeight/parseFloat(getComputedStyle(scene).fontSize)/1.2 + 0.3;
+  box(3,0.4,34,Math.min(room,need)); await wait(750);
 
   // 5. type the message
   let s='';
   for(const ch of MESSAGE){
     if(!alive())return;
     s+=ch; card.innerHTML = esc(s)+'<span class="cur"> </span>';
-    await wait(ch==='\n'?260:ch===' '?70:55);
+    card.scrollTop = card.scrollHeight;
+    if(skip) continue;
+    await wait(ch==='\n'?200:/[.,]/.test(ch)?150:ch===' '?30:18);
   }
   await wait(500);
-  card.innerHTML = esc(s);
+  card.innerHTML = esc(MESSAGE); card.scrollTop = card.scrollHeight;
 
   // 6. happy cat, heart pops above its head
   clear(); put(SIT('H'), 2, GROUND); put(['SSSKR'], 22, GROUND); paint();
-  heart(12, GROUND-7, true);
+  heart(12, GROUND-8, true);
   await wait(1200);
   again.classList.add('on');
 }
 again.addEventListener('click', run);
+card.addEventListener('click', ()=>{ skip = true; });
 addEventListener('hashchange', ()=>location.reload());
 run();
 }
